@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voice Spoofing Detection</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <div class="dashboard-container">
+        
+        <div class="header">
+            <h2>Voice Spoofing</h2>
+            <p>Upload Audio to Detect Fake Voice</p>
+        </div>
+
+        <form action="/predict" method="post" enctype="multipart/form-data" class="upload-form" id="main-form">
+            
+            <label for="audio-upload" class="file-upload-label">
+                <div class="icon-mic">🎙️</div>
+                <span class="file-name-display" id="file-name">Tap to Upload Audio</span>
+            </label>
+            <input type="file" id="audio-upload" name="audio" accept="audio/*" required>
+
+            <button type="submit" class="detect-btn" id="submit-btn">
+                <span class="btn-text">Detect</span>
+                <div class="spinner"></div>
+            </button>
+        </form>
+
+        {% if prediction %}
+        <div class="result-panel">
+            <span class="result-label">Detection Result</span>
+            <h3 class="result-value">{{ prediction }}</h3>
+        </div>
+        {% endif %}
+
+    </div>
+
+    <script>
+        // Update the text circle with the chosen file name
+        document.getElementById('audio-upload').addEventListener('change', function(e) {
+            var fileName = e.target.files[0].name;
+            var display = document.getElementById('file-name');
+            if(fileName.length > 20) {
+                fileName = fileName.substring(0, 17) + '...';
+            }
+            display.textContent = fileName;
+        });
+
+        // Trigger loading spinner on form submit
+        document.getElementById('main-form').addEventListener('submit', function() {
+            var btn = document.getElementById('submit-btn');
+            // Only trigger if a file is actually selected (basic validation)
+            if (document.getElementById('audio-upload').files.length > 0) {
+                btn.classList.add('loading');
+                btn.disabled = true; // Prevent double-clicking
+            }
+        });
+    </script>
+
+</body>
+</html>
